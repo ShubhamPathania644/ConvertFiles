@@ -23,7 +23,7 @@ Open Terminal (press ⌘ Space, type **Terminal**, press Return), paste this lin
 curl -fsSL https://github.com/ShubhamPathania644/ConvertFiles/releases/latest/download/ConvertFiles.zip -o /tmp/ConvertFiles.zip && rm -rf /Applications/ConvertFiles.app && ditto -xk /tmp/ConvertFiles.zip /Applications && rm /tmp/ConvertFiles.zip && open /Applications/ConvertFiles.app
 ```
 
-This downloads the latest version (about 200 MB, because LibreOffice is included),
+This downloads the latest version (about 160 MB, because LibreOffice is included),
 puts ConvertFiles.app in your Applications folder (replacing any older copy), and
 opens it. Run the same line again later to update.
 
