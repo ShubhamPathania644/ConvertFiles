@@ -1,263 +1,215 @@
-# ConvertFiles
+<p align="center"><img src="docs/icon.png" width="128" height="128" alt="ConvertFiles logo"></p>
+
+<h1 align="center">ConvertFiles</h1>
 
 A native macOS file converter focused on PDF (SwiftUI, macOS 14+, Apple silicon).
-It converts PDFs to other formats and other formats to PDF. Every conversion runs
-on the Mac: nothing is uploaded, and there's no account or analytics.
+It converts PDFs to images, Word, Excel, PowerPoint, HTML, and text, and turns
+images, Office documents, web pages, and text files into PDFs. Everything runs on
+your Mac: no uploads, no account, no analytics. Office conversion is built in, using
+a bundled LibreOffice that works in the background.
 
-The app only converts files. It doesn't edit, merge, split, compress, protect,
+ConvertFiles only converts files. It doesn't edit, merge, split, compress, protect,
 annotate, sign, or watermark PDFs.
+
+## Install
+
+Works on any Mac with Apple silicon (M1 or later) running macOS 14 (Sonoma) or newer.
+
+### Option 1: one command (quickest)
+
+Open Terminal (press ⌘ Space, type **Terminal**, press Return), paste this line, and press Return:
+
+```sh
+curl -fsSL https://github.com/ShubhamPathania644/ConvertFiles/releases/latest/download/ConvertFiles.zip -o /tmp/ConvertFiles.zip && rm -rf /Applications/ConvertFiles.app && ditto -xk /tmp/ConvertFiles.zip /Applications && rm /tmp/ConvertFiles.zip && open /Applications/ConvertFiles.app
+```
+
+This downloads the latest version (about 200 MB, because LibreOffice is included),
+puts ConvertFiles.app in your Applications folder (replacing any older copy), and
+opens it. Run the same line again later to update.
+
+### Option 2: download manually
+
+1. Download [ConvertFiles.zip](https://github.com/ShubhamPathania644/ConvertFiles/releases/latest/download/ConvertFiles.zip), or pick a version on the [Releases](https://github.com/ShubhamPathania644/ConvertFiles/releases) page.
+2. Double-click the zip to unpack it, then drag **ConvertFiles.app** into your Applications folder.
+3. Open ConvertFiles. The first time, macOS blocks it, because the app isn't signed
+   with a paid Apple Developer certificate. To allow it (only needed once), do one of these:
+   - Open **System Settings → Privacy & Security**, scroll down, and click
+     **Open Anyway** next to ConvertFiles.
+   - Or run this in Terminal:
+     ```sh
+     xattr -dr com.apple.quarantine /Applications/ConvertFiles.app
+     ```
+
+   If you used *Open Anyway* and Word, Excel, or PowerPoint conversion later
+   fails to start, run the `xattr` command above. It also unblocks the bundled
+   LibreOffice.
+
+### After installing
+
+- Drag files onto the window, onto the Dock icon, or use **File → Open Files…** (⌘O).
+- Nothing else needs installing: Word, Excel, and PowerPoint conversion use the
+  built-in LibreOffice, and text recognition (OCR) uses Apple Vision on your Mac.
+- Converted files are saved to your Downloads folder by default. You can change
+  this in **Settings → Saving**, or choose a folder for each conversion.
+
+Settings and conversion history are stored separately on each Mac.
+
+## Uninstall
+
+Drag **ConvertFiles.app** from Applications to the Trash. To also remove its settings and history:
+
+```sh
+rm -rf ~/Library/Application\ Support/ConvertFiles
+defaults delete io.github.shubhampathania644.convertfiles
+```
+
+Temporary working files are deleted automatically after each conversion and when the app quits.
+
+## Build from source
+
+If you'd rather not run a downloaded app, build it yourself. A self-built app opens
+without the warning. You need:
+
+- the Xcode Command Line Tools: `xcode-select --install`
+- LibreOffice, only on the Mac doing the build, because the build copies it into the
+  app: download it from [libreoffice.org](https://www.libreoffice.org/download/download-libreoffice/)
+  or run `brew install --cask libreoffice`
+
+```sh
+git clone https://github.com/ShubhamPathania644/ConvertFiles.git
+cd ConvertFiles
+Scripts/build_app.sh
+cp -R build/ConvertFiles.app /Applications/
+```
+
+## Build & run (development)
+
+Only the Xcode Command Line Tools are needed (`xcode-select --install`). LibreOffice is optional.
+
+```sh
+Scripts/build_app.sh                          # → build/ConvertFiles.app (LibreOffice embedded)
+open build/ConvertFiles.app
+BUNDLE_LIBREOFFICE=0 Scripts/build_app.sh     # without LibreOffice (~7 MB; no Excel/PowerPoint → PDF)
+swift run ConvertFiles                        # debug run without an app bundle
+Scripts/test.sh                               # engine tests (27, Swift Testing)
+```
+
+Other build options: `LIBREOFFICE_APP=/path/to/LibreOffice.app` and `APP_PATH=/output/ConvertFiles.app`.
+With Xcode installed, `open Package.swift` and run the **ConvertFiles** scheme.
+
+| Problem | Fix |
+|---|---|
+| `xcrun: error: invalid active developer path` | `xcode-select --install` |
+| `error: LibreOffice not found at /Applications/LibreOffice.app` | Install LibreOffice, set `LIBREOFFICE_APP`, or use `BUNDLE_LIBREOFFICE=0` |
+| `no such module 'Testing'` from `swift test` | Use `Scripts/test.sh`; it adds the framework paths the Command Line Tools need |
 
 ## Conversions
 
 | PDF to other formats | Other formats to PDF |
 |---|---|
-| **JPG, PNG, TIFF**: one image per page, 72–600 dpi, JPG quality, page ranges | **JPG, PNG, HEIC, TIFF**: one or many images (mixed types allowed), combined or one PDF each; page size, orientation, placement, margins; multi-page TIFF |
-| **Word (DOCX)**: headings, paragraphs, fonts, bold/italic/colour, real tables, images, page breaks | **Word** (DOCX/DOC/ODT): LibreOffice for full fidelity; built-in macOS reader as a basic fallback that says so |
-| **Excel (XLSX)**: one row per text line, aligned columns become cells, plain numbers stored as numbers; a sheet per page or one sheet | **Excel** (XLSX/XLS/ODS): LibreOffice; optional fit-each-sheet-to-one-page |
-| **PowerPoint (PPTX)**: one slide per page with positioned, editable text boxes and images | **PowerPoint** (PPTX/PPT/ODP): LibreOffice |
-| **HTML**: "Keep layout" (positioned text and images) or "Reflowable" (semantic headings, paragraphs, tables) | **HTML**: WebKit, paginated; remote content blocked unless you allow it |
-| **TXT**: text layer in reading order, table cells tab-separated, optional page markers | **TXT / Markdown** (as plain text) and **RTF**: paginated, selectable text |
+| **JPG, PNG, TIFF**: one image per page, 72–600 dpi, JPG quality, page ranges | **JPG, PNG, HEIC, TIFF**: one or many images (mixed types allowed), combined or separate; page size, orientation, placement, margins; multi-page TIFF |
+| **Word (DOCX)**: headings, paragraphs, fonts, bold/italic/colour, real tables, images, page breaks | **Word** (DOCX, DOC, ODT): full layout via the built-in LibreOffice |
+| **Excel (XLSX)**: aligned columns become cells, numbers stay numbers; a sheet per page or one sheet | **Excel** (XLSX, XLS, ODS): optional fit-each-sheet-to-one-page |
+| **PowerPoint (PPTX)**: one slide per page with positioned, editable text boxes and images | **PowerPoint** (PPTX, PPT, ODP): one page per slide |
+| **HTML**: *Keep layout* (positioned) or *Reflowable* (semantic headings, paragraphs, tables) | **HTML**: paginated with WebKit; remote content blocked unless allowed |
+| **TXT**: text in reading order, table cells tab-separated, optional page markers | **TXT / Markdown** (as plain text) and **RTF**: paginated, selectable text |
 
-**Scanned PDFs:** each PDF is labelled *Text PDF*, *Scanned*, or *Partly scanned*
-when you add it. For Word, Excel, PowerPoint, HTML, and TXT output, scanned pages
-are read with Apple Vision OCR on-device, and the result says how many pages used
-OCR. If OCR is off and a page has no text, the result says that too, so output is
-never silently incomplete.
+**Scanned PDFs:** each PDF is labelled *Text PDF*, *Scanned*, or *Partly scanned*.
+For Word, Excel, PowerPoint, HTML, and TXT output, scanned pages are read with
+on-device OCR, and the result says how many pages used it. If OCR is off and a page
+has no text, the result says so, so output is never silently incomplete.
 
-## Using the app
+## Screens
 
-The sidebar has five sections: **Home**, **PDF to Other Formats**,
-**Other Formats to PDF**, **Recent Conversions**, and **Settings**.
-
-1. **Select** a conversion from a category page, a format chip on Home, the
-   *Convert* menu, or by dropping files on Home or the Dock icon. If you drop
-   PDFs, the app asks which format to convert them to.
-2. **Upload**: add files by dragging or choosing them (several at once, or a
-   folder). Each file shows its name, size, format, page count, scanned/text
-   status, and any problem. You can remove files, reorder them, and unlock
-   password-protected PDFs.
-3. **Configure**: only the settings that affect the chosen conversion are shown.
-   Choose where to save: the original's folder, the default export folder, or
-   another folder.
-4. **Convert**: progress is shown for each file and for the whole batch. You can
-   cancel. The conversion keeps running while you use other parts of the app, and
-   the sidebar shows its progress.
-5. **Export**: each row shows the original name next to the converted name, plus
-   Open and Show in Finder. The panel shows the folder and offers
-   *Convert More Files*. Existing files are never overwritten: a number is added
-   instead, as in "Report (2).docx". When a conversion produces several files
-   (one image per page), they go in their own folder.
-
-## Setup on your Mac
-
-### 1. Check the requirements
-
-| You need | How to check | How to get it |
-|---|---|---|
-| macOS 14 Sonoma or later | Apple menu ▸ About This Mac | Software Update |
-| Apple silicon Mac (M1 or later) | About This Mac shows "Chip: Apple M…" | Intel Macs need full Xcode for a universal build (see below) |
-| Swift 5.10 or later (Command Line Tools or Xcode) | `swift --version` | `xcode-select --install`, or Xcode from the App Store |
-| Git | `git --version` | Installed with the Command Line Tools |
-| LibreOffice (for building only) | `ls /Applications/LibreOffice.app` | Free download from [libreoffice.org](https://www.libreoffice.org/download/download-libreoffice/), or `brew install --cask libreoffice` |
-
-LibreOffice is only needed on the Mac that builds the app: the build copies a
-trimmed version into `ConvertFiles.app`, so people who use the app don't install it.
-If you skip it, the app still builds and runs, but Excel→PDF and PowerPoint→PDF
-are unavailable, and Word→PDF uses a basic engine.
-
-### 2. Get the code
-
-```sh
-git clone https://github.com/ShubhamPathania644/ConvertFiles.git
-cd ConvertFiles
-```
-
-### 3. Build the app
-
-```sh
-Scripts/build_app.sh
-```
-
-This builds a release version, creates the icon, embeds LibreOffice, signs the app
-for this Mac (ad-hoc), and writes `build/ConvertFiles.app` (about 490 MB). The first
-build takes a few minutes. Options:
-
-```sh
-BUNDLE_LIBREOFFICE=0 Scripts/build_app.sh                       # without LibreOffice (~7 MB)
-LIBREOFFICE_APP=~/Applications/LibreOffice.app Scripts/build_app.sh  # LibreOffice in another location
-APP_PATH=~/Desktop/ConvertFiles.app Scripts/build_app.sh        # different output location
-```
-
-### 4. Run it
-
-```sh
-open build/ConvertFiles.app
-```
-
-To keep it, drag `build/ConvertFiles.app` into `/Applications`.
-
-The app is signed only for the Mac that built it. If you copy it to another Mac,
-macOS may say it "can't be opened" or "is damaged". Either build it on that Mac, or
-remove the download quarantine there: `xattr -dr com.apple.quarantine /Applications/ConvertFiles.app`.
-To give it to other people properly, sign and notarize it (see *Distributing* below).
-
-### 5. Run the tests (optional)
-
-```sh
-Scripts/test.sh
-```
-
-All 27 tests should pass in under a minute. The LibreOffice tests are skipped if
-LibreOffice isn't installed. To test the copy embedded in the app instead:
-
-```sh
-CONVERTFILES_LIBREOFFICE=build/ConvertFiles.app/Contents/Helpers/LibreOffice.app/Contents/MacOS/soffice Scripts/test.sh
-```
-
-### Developing
-
-- `swift run ConvertFiles` starts a debug build without creating an app bundle. It
-  uses an installed LibreOffice if there is one; that copy appears in the Dock while
-  converting, unlike the embedded one.
-- With Xcode, run `open Package.swift`, then choose the `ConvertFiles` scheme and Run.
-- Engine code is in `Sources/ConversionEngine` (no UI). The SwiftUI app is in
-  `Sources/ConvertFiles`. See *Project structure* below.
-
-### Troubleshooting
-
-| Problem | Fix |
+| Screen | What it does |
 |---|---|
-| `xcrun: error: invalid active developer path` | Run `xcode-select --install` |
-| `error: LibreOffice not found at /Applications/LibreOffice.app` | Install LibreOffice, set `LIBREOFFICE_APP=…`, or build with `BUNDLE_LIBREOFFICE=0` |
-| `no such module 'Testing'` when running `swift test` directly | Use `Scripts/test.sh`; it adds the framework paths the Command Line Tools need |
-| Excel/PowerPoint show "Requires LibreOffice" | The app was built without LibreOffice. Rebuild with LibreOffice installed |
-| "ConvertFiles is damaged / can't be opened" on another Mac | See step 4 |
+| Home | Drop zone, the two conversion categories with their formats, frequently used conversions, recent conversions |
+| PDF to Other Formats | The 8 PDF conversions, with badges showing OCR support |
+| Other Formats to PDF | The 10 to-PDF conversions, with badges showing which use LibreOffice |
+| Conversion workspace | **Upload** (name, size, format, pages, text/scanned label, remove, reorder, unlock protected PDFs) → **Configure** (only the settings that apply, save location) → **Convert** (progress per file and overall, cancel, keeps running in the background) → **Export** (original → converted names, folder, Open, Show in Finder, Convert More Files) |
+| Recent Conversions | File, conversion, date, status, and location; Open, Show in Finder, remove, clear, search. Stored in `~/Library/Application Support/ConvertFiles/history.json` |
+| Settings | Appearance, save location and default folder, image resolution and quality, PDF page sizes, OCR and table detection, Word engine, Office engine status, history, privacy, about |
 
-### Distributing
+Every conversion runs one batch at a time. If a file fails, the reason is shown on
+that file, and the rest of the batch continues.
+
+## Privacy and safety
+
+- Files are converted on your Mac and never uploaded. There's no account, analytics, or tracking.
+- Originals are never modified. Converted files never overwrite anything: a name
+  clash becomes `Report (2).docx`. Multi-file results (one image per page) go into
+  their own folder.
+- Working files live in a private temporary folder (permissions `0700`). They're
+  deleted after each conversion, when the app quits, and at the next launch after a crash.
+- History stores names, formats, dates, status, and paths only, never file contents.
+  It can be turned off or cleared.
+- The internet is used only if you turn on *Load images and styles from the internet*
+  for an HTML conversion. It's off by default.
+- The bundled LibreOffice runs offline, as a hidden background process (no Dock icon),
+  with a throw-away profile. It never sees your own LibreOffice settings.
+- Password-protected PDFs are unlocked only for the conversion. Passwords aren't saved.
+
+## Releasing
 
 ```sh
-SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" Scripts/build_app.sh
-ditto -c -k --keepParent build/ConvertFiles.app ConvertFiles.zip
-xcrun notarytool submit ConvertFiles.zip --keychain-profile <profile> --wait
-xcrun stapler staple build/ConvertFiles.app
+Scripts/release.sh 1.1.0
 ```
 
-First change `CFBundleIdentifier` in `Resources/Info.plist` (currently
-`com.example.convertfiles`). The embedded LibreOffice is re-signed with the same
-identity, so it notarizes along with the app. Before distributing a build that
-includes LibreOffice, check The Document Foundation's trademark policy.
+The script:
+
+1. Checks that you're on an up-to-date, clean `main`.
+2. Sets the version in `Resources/Info.plist`.
+3. Runs the tests.
+4. Builds the app with LibreOffice and zips it as `build/ConvertFiles.zip`.
+5. Commits the version change, tags `v1.1.0`, and pushes.
+6. Publishes a GitHub release marked **Latest**, with `ConvertFiles.zip` attached.
+
+Release notes come from `docs/release-notes/v1.1.0.md` if that file exists;
+otherwise GitHub generates them. The install command always fetches
+`releases/latest/download/ConvertFiles.zip`, so keep that asset name.
+
+To ship a build without the macOS warning, sign it with a Developer ID
+(`SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" Scripts/release.sh 1.1.0`),
+then notarize the zip with `xcrun notarytool` before users download it. The embedded
+LibreOffice is re-signed with the same identity.
 
 ## Dependencies and licensing
 
-- **Apple frameworks only** inside the app: SwiftUI, AppKit, PDFKit, Core Graphics,
-  ImageIO, Vision (OCR), WebKit (HTML), Compression (ZIP), QuickLookThumbnailing.
-  DOCX, XLSX, and PPTX files are written by the app's own Office Open XML writers.
-  No third-party Swift packages.
-- **LibreOffice is built in.** Release builds embed a trimmed copy of LibreOffice
-  (free, Mozilla Public License 2.0) at `Contents/Helpers/LibreOffice.app`. It handles
-  Excel→PDF, PowerPoint→PDF, and full-fidelity Word→PDF. `Scripts/bundle_libreoffice.sh`
-  does the following:
-  - copies the installed `/Applications/LibreOffice.app` (or `$LIBREOFFICE_APP`);
-  - removes parts that headless PDF export doesn't use (help, gallery, dictionaries,
-    templates, wizards, PDF import, Java, Python, and extra icon themes), which takes it
-    from 808 MB to 482 MB;
-  - sets `LSUIElement` so it never appears in the Dock, and removes its document types
-    so Finder doesn't list it under "Open With";
-  - re-signs it with the hardened runtime and `Scripts/libreoffice.entitlements`;
-  - copies its licence and notice files to `Contents/Resources/Acknowledgements/LibreOffice`
-    (viewable from Settings).
-
-  No LibreOffice source code is modified. MPL 2.0 allows redistribution; the bundled
-  README points to the matching source download. Each run is a separate background
-  process, offline, with a temporary profile. Runs happen one at a time and time out
-  after 5 minutes.
-- **Development builds** (`swift run`, or `BUNDLE_LIBREOFFICE=0`) don't include
-  LibreOffice. They use an installed copy if one exists, which does show in the Dock
-  while converting. Without one, Excel and PowerPoint show *Requires LibreOffice*, and
-  Word falls back to the basic built-in engine and says so.
-- **Not sandboxed:** launching LibreOffice as a separate process isn't possible from
-  the App Sandbox, so the app is meant for Developer ID distribution, not the Mac
-  App Store.
-
-## Privacy
-
-- Files are processed locally. Working files live in a private temporary folder
-  (`0700`). They are deleted after each conversion, at launch (in case of a crash),
-  and when the app quits.
-- History (Application Support/ConvertFiles/history.json) stores only names,
-  formats, dates, status, and paths, never file contents. It can be turned off or
-  cleared.
-- The internet is used only when you turn on "Load images and styles from the
-  internet" for an HTML conversion.
+- **Apple frameworks:** SwiftUI, AppKit, PDFKit, Core Graphics, ImageIO, Vision,
+  WebKit, Compression, and QuickLookThumbnailing. DOCX, XLSX, and PPTX files are
+  written by the app's own Office Open XML writers. There are no third-party Swift packages.
+- **LibreOffice** (The Document Foundation, Mozilla Public License 2.0) is bundled at
+  `Contents/Helpers/LibreOffice.app` by `Scripts/bundle_libreoffice.sh`. It's the official
+  macOS release with unused parts removed (help, gallery, dictionaries, templates,
+  wizards, PDF import, Java, Python, and extra icon themes; 808 MB → 482 MB). Its
+  Info.plist is changed so it stays out of the Dock and Finder's "Open With" menu, and
+  it's re-signed. No source code is modified. Its licence files are in
+  `Contents/Resources/Acknowledgements/LibreOffice` (Settings → *View LibreOffice License*).
+- The app isn't sandboxed, because it launches LibreOffice as a separate process.
+  It's meant for direct download, not the Mac App Store.
 
 ## Project structure
 
 ```
-Package.swift
-Sources/ConversionEngine/            UI-free engine (library)
-  Core/                              errors, PDF loading and text-layer check, page ranges,
-                                     rendering, temp workspace, naming
-  ConversionEngine/                  formats, 18 ConversionKinds, options, Converter protocol
-                                     + registry, ConversionManager, ConversionExportService
-  PDFConverters/                     page content analysis, OCR, layout analysis (paragraphs,
-                                     headings, tables), image extraction, PDF→image/Word/
-                                     Excel/PowerPoint/HTML/TXT
-  DocumentConverters/                LibreOffice engine, Word/Excel/PowerPoint/TXT/RTF→PDF,
-                                     HTML→PDF (WebKit)
-  ImageConverters/                   images→PDF
-  Writers/                           ZIP (DEFLATE + CRC-32), DOCX, XLSX, PPTX writers
-Sources/ConvertFiles/                SwiftUI app (MVVM)
-  App/                               entry point, menus, app delegate (Open With, quit guard)
-  Models/                            AppState, AppSettings, HistoryStore, format styling
-  ViewModels/ConversionSession.swift upload → configure → convert → export state machine
-  Views/                             Root/sidebar, Home, Category, Workspace, Options,
-                                     Recent Conversions, Settings
-  DesignSystem/                      Theme tokens and shared components
-  Utilities/                         file intake, open panels, formatting
-Tests/ConversionEngineTests/         Swift Testing suites
-Resources/Info.plist                 bundle info and document types
-Scripts/                             build_app.sh, bundle_libreoffice.sh, libreoffice.entitlements,
-                                     test.sh, make_icon.swift (renders DesignSystem/AppIconArtwork.swift)
+Sources/ConversionEngine/     UI-free engine: formats, converters, PDF analysis, OCR,
+                              layout analysis, DOCX/XLSX/PPTX/ZIP writers, LibreOffice runner
+Sources/ConvertFiles/         SwiftUI app (MVVM): App, Models, ViewModels, Views, DesignSystem
+Tests/ConversionEngineTests/  Swift Testing suites
+Resources/Info.plist          bundle info and document types
+Scripts/                      build_app.sh, bundle_libreoffice.sh, release.sh, test.sh, make_icon.swift
+docs/                         README logo and release notes
 ```
-
-## Tests
-
-`Scripts/test.sh` runs 27 tests in 5 suites, covering:
-
-- **Formats and plumbing:** validation, page ranges, ZIP output, never-overwrite
-  export, and text-layer detection.
-- **PDF to images:** formats, resolution, page ranges, rotation, and locked or
-  damaged files.
-- **PDF to documents:** Word, Excel, PowerPoint, HTML, and TXT from a fixture with
-  a heading, paragraphs, a table, and a photo. These tests check the generated XML,
-  reopen the files in LibreOffice to prove they're valid, and include scanned-page
-  OCR and large-document runs.
-- **To PDF:** images (combined, separate, multi-page TIFF), TXT, RTF, Word (both
-  engines), Excel, PowerPoint, HTML, and damaged Office files.
-
-LibreOffice tests are skipped automatically when LibreOffice isn't installed. To
-test the embedded copy, run
-`CONVERTFILES_LIBREOFFICE=build/ConvertFiles.app/Contents/Helpers/LibreOffice.app/Contents/MacOS/soffice Scripts/test.sh`.
-
-**Why Swift Testing instead of XCTest:** XCTest ships only with full Xcode. This
-project builds with the Command Line Tools, which include Swift Testing.
-`Scripts/test.sh` adds the framework paths the Command Line Tools need. With Xcode,
-plain `swift test` works.
 
 ## Known limitations
 
-- PDF→Word, Excel, PowerPoint, and HTML rebuild structure from the positions of text
-  on the page. Simple documents convert well. Multi-column layouts can come out as
+- Apple silicon only. An Intel build would need the Intel version of LibreOffice and
+  a separate download.
+- PDF → Word, Excel, PowerPoint, and HTML rebuild structure from where text sits on
+  the page. Simple documents convert well. Multi-column layouts can come out as
   tables, and complex designs may need touch-ups.
-- PDFs don't record tables, so tables are detected from aligned text. Ruled tables
-  with merged cells are approximated.
 - Embedded JPEG images are extracted unchanged. Other image types (CMYK, indexed,
-  masked) are cropped from a 150 dpi render of the page.
-- OCR accuracy depends on scan quality. Recognized text doesn't keep the original
-  fonts.
-- Markdown files are converted as plain text (no Markdown rendering).
-- HTML→PDF blocks remote images and styles unless you allow them for that conversion.
-- The build is Apple silicon (arm64) only. A universal binary needs full Xcode.
-- One conversion batch runs at a time.
-- The embedded LibreOffice makes the app about 490 MB. Updating LibreOffice means
-  installing the new version on the build Mac and rebuilding.
+  masked) are cropped from a 150 dpi page render.
+- OCR accuracy depends on scan quality, and recognized text doesn't keep the original fonts.
+- Markdown converts as plain text.
+- Downloaded builds are ad-hoc signed, so macOS asks for permission on first launch
+  (see [Install](#install)).
