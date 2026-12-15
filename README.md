@@ -20,7 +20,7 @@ Works on any Mac with Apple silicon (M1 or later) running macOS 14 (Sonoma) or n
 Open Terminal (press ⌘ Space, type **Terminal**, press Return), paste this line, and press Return:
 
 ```sh
-curl -fsSL https://github.com/ShubhamPathania644/ConvertFiles/releases/latest/download/ConvertFiles.zip -o /tmp/ConvertFiles.zip && rm -rf /Applications/ConvertFiles.app && ditto -xk /tmp/ConvertFiles.zip /Applications && rm /tmp/ConvertFiles.zip && open /Applications/ConvertFiles.app
+curl -fsSL https://github.com/TheShubhamPathania/ConvertFiles/releases/latest/download/ConvertFiles.zip -o /tmp/ConvertFiles.zip && rm -rf /Applications/ConvertFiles.app && ditto -xk /tmp/ConvertFiles.zip /Applications && rm /tmp/ConvertFiles.zip && open /Applications/ConvertFiles.app
 ```
 
 This downloads the latest version (about 160 MB, because LibreOffice is included),
@@ -29,7 +29,7 @@ opens it. Run the same line again later to update.
 
 ### Option 2: download manually
 
-1. Download [ConvertFiles.zip](https://github.com/ShubhamPathania644/ConvertFiles/releases/latest/download/ConvertFiles.zip), or pick a version on the [Releases](https://github.com/ShubhamPathania644/ConvertFiles/releases) page.
+1. Download [ConvertFiles.zip](https://github.com/TheShubhamPathania/ConvertFiles/releases/latest/download/ConvertFiles.zip), or pick a version on the [Releases](https://github.com/TheShubhamPathania/ConvertFiles/releases) page.
 2. Double-click the zip to unpack it, then drag **ConvertFiles.app** into your Applications folder.
 3. Open ConvertFiles. The first time, macOS blocks it, because the app isn't signed
    with a paid Apple Developer certificate. To allow it (only needed once), do one of these:
@@ -76,7 +76,7 @@ without the warning. You need:
   or run `brew install --cask libreoffice`
 
 ```sh
-git clone https://github.com/ShubhamPathania644/ConvertFiles.git
+git clone https://github.com/TheShubhamPathania/ConvertFiles.git
 cd ConvertFiles
 Scripts/build_app.sh
 cp -R build/ConvertFiles.app /Applications/
